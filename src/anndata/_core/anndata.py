@@ -1329,25 +1329,27 @@ class AnnData:  # noqa: PLW1641
 
     _sanitize = strings_to_categoricals  # backwards compat
 
-    def _inplace_subset_var(self, index: Index1D):
+    def _inplace_subset_var(self, index: Index1D) -> None:
         """\
         Inplace subsetting along variables dimension.
 
         Same as `adata = adata[:, index]`, but inplace.
         """
-        adata_subset = self[:, index].copy()
+        from .inplace_subset import _inplace_subset_axis
 
-        self._init_as_actual(adata_subset)
+        if not _inplace_subset_axis(self, index, axis=1):
+            self._init_as_actual(self[:, index].copy())
 
-    def _inplace_subset_obs(self, index: Index1D):
+    def _inplace_subset_obs(self, index: Index1D) -> None:
         """\
-        Inplace subsetting along variables dimension.
+        Inplace subsetting along observations dimension.
 
         Same as `adata = adata[index, :]`, but inplace.
         """
-        adata_subset = self[index].copy()
+        from .inplace_subset import _inplace_subset_axis
 
-        self._init_as_actual(adata_subset)
+        if not _inplace_subset_axis(self, index, axis=0):
+            self._init_as_actual(self[index].copy())
 
     def __len__(self) -> int:
         return self.shape[0]
